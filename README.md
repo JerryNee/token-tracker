@@ -10,7 +10,7 @@ I use Codex, Claude Code and Antigravity CLI across several computers. Token Tra
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/usage-compact-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/usage-compact.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/usage-dark.svg">
-  <img width="100%" src="assets/usage.svg" alt="AI coding activity over 190 active days. 19,355,871,027 tokens including 18,612,585,386 cache reads. Weekly totals by tool through 2026-12-16.">
+  <img width="100%" src="assets/usage.svg" alt="AI coding activity over 190 active days. 19,363,588,505 tokens including 18,618,459,679 cache reads. Weekly totals by tool through 2026-12-16.">
 </picture>
 
 ## Computers
@@ -19,22 +19,22 @@ I use Codex, Claude Code and Antigravity CLI across several computers. Token Tra
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/usage-devices-compact-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/usage-devices-compact.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/usage-devices-dark.svg">
-  <img width="100%" src="assets/usage-devices.svg" alt="MacBook Pro used 12,369,776,199 tokens, 772,850,590 in the last 30 days. 137 active days. Last use 2026-12-16. ROG used 6,585,163,326 tokens, 2,719,335,315 in the last 30 days. 83 active days. Last use 2026-12-16. XR4Empathy used 400,931,502 tokens, 0 in the last 30 days. 14 active days. Last use 2026-08-09.">
+  <img width="100%" src="assets/usage-devices.svg" alt="MacBook Pro used 12,369,776,199 tokens, 772,850,590 in the last 30 days. 137 active days. Last use 2026-12-16. ROG used 6,592,880,804 tokens, 2,726,209,285 in the last 30 days. 83 active days. Last use 2026-12-16. XR4Empathy used 400,931,502 tokens, 0 in the last 30 days. 14 active days. Last use 2026-08-09.">
 </picture>
 
-<sub>Daily usage on a shared scale · Last recorded interval 2026-12-16 at 07:00 UTC</sub>
+<sub>Daily usage on a shared scale · Last recorded interval 2026-12-16 at 09:00 UTC</sub>
 
 ## Usage details
 
-**19,355,871,027 tokens** across **103,074 usage events**. A single conversation can produce many events.
+**19,363,588,505 tokens** across **103,215 usage events**. A single conversation can produce many events.
 
 <details>
 <summary>By tool</summary>
 
 | Tool | Tokens | Events | Input | Output | Writes | Reads | Est. USD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Codex | 9.88B | 71,793 | 456.63M | 33.31M | 0 | 9.39B | $8,023.16\* |
-| Claude Code | 9.47B | 29,980 | 427.4K | 28.23M | 223.48M | 9.22B | $5,275.76 |
+| Codex | 9.89B | 71,810 | 456.89M | 33.32M | 0 | 9.40B | $8,018.79\* |
+| Claude Code | 9.48B | 30,104 | 427.6K | 28.39M | 224.88M | 9.22B | $5,281.32 |
 | Antigravity | 1.22M | 1,301 | 861.2K | 253.2K | 0 | 0 | $4.25 |
 
 </details>
@@ -44,10 +44,10 @@ I use Codex, Claude Code and Antigravity CLI across several computers. Token Tra
 
 | Month | Tokens | Events | Input | Output | Writes | Reads | Est. USD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2026-12 | 2.35B | 10,239 | 10.44M | 6.08M | 22.51M | 2.31B | $858.76 |
-| 2026-11 | 2.53B | 9,323 | 22.81M | 5.97M | 20.08M | 2.48B | $623.79 |
-| 2026-10 | 3.17B | 15,599 | 53.92M | 9.79M | 33.48M | 3.08B | $1,971.09 |
-| 2026-09 | 2.59B | 12,823 | 31.55M | 9.03M | 54.78M | 2.50B | $2,441.44 |
+| 2026-12 | 2.35B | 10,344 | 10.44M | 6.21M | 23.77M | 2.31B | $862.99\* |
+| 2026-11 | 2.53B | 9,342 | 22.81M | 6.00M | 20.23M | 2.48B | $623.97 |
+| 2026-10 | 3.17B | 15,599 | 53.92M | 9.79M | 33.48M | 3.08B | $1,970.90\* |
+| 2026-09 | 2.59B | 12,840 | 31.81M | 9.04M | 54.78M | 2.50B | $2,438.42\* |
 | 2026-08 | 1.79B | 9,286 | 28.29M | 5.22M | 34.23M | 1.72B | $1,357.91 |
 | 2026-07 | 4.88B | 32,102 | 225.53M | 15.92M | 26.91M | 4.61B | $4,241.89 |
 | 2026-06 | 1.56B | 10,043 | 84.25M | 7.62M | 18.72M | 1.45B | $1,463.25\* |
@@ -62,8 +62,8 @@ I use Codex, Claude Code and Antigravity CLI across several computers. Token Tra
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | claude-opus-5-5 | 4.91B | 15,301 | 33.0K | 12.36M | 88.84M | 4.81B | $1,653.94 |
 | gpt-5.6-sol | 3.78B | 30,322 | 180.99M | 12.52M | 0 | 3.59B | $3,073.64 |
-| claude-opus-5 | 2.63B | 7,756 | 42.8K | 7.78M | 77.76M | 2.55B | $1,954.34 |
-| gpt-6.1-sol | 2.09B | 9,193 | 40.72M | 6.36M | 0 | 2.04B | $348.99 |
+| claude-opus-5 | 2.64B | 7,787 | 42.9K | 7.80M | 78.06M | 2.55B | $1,958.79 |
+| gpt-6.1-sol | 2.09B | 9,195 | 40.80M | 6.36M | 0 | 2.04B | $349.16 |
 | gpt-5.5 | 1.81B | 13,662 | 158.46M | 7.20M | 0 | 1.64B | $1,828.04 |
 | gpt-6-astra | 1.70B | 14,472 | 53.21M | 6.06M | 0 | 1.65B | $2,480.27 |
 | claude-opus-4-8 | 1.15B | 3,418 | 255.1K | 5.00M | 33.02M | 1.12B | $890.70 |
@@ -73,12 +73,13 @@ I use Codex, Claude Code and Antigravity CLI across several computers. Token Tra
 | codex-auto-review | 60.02M | 782 | 7.33M | 88.3K | 0 | 52.60M | $20.80 |
 | claude-fable-5-1 | 45.16M | 81 | 2.4K | 214.0K | 3.83M | 41.12M | $68.86 |
 | claude-sonnet-4-6 | 34.41M | 599 | 2.1K | 299.1K | 4.23M | 29.89M | $29.31 |
-| gpt-6.2-sol | 14.29M | 78 | 6.20M | 15.2K | 0 | 8.08M | $13.35 |
+| gpt-6.2-sol | 11.72M | 38 | 3.62M | 15.2K | 0 | 8.08M | $8.20 |
+| codex-openai | 5.08M | 117 | 5.08M | 0 | 0 | 0 | n/a |
 | gpt-6-sol | 4.40M | 51 | 489.0K | 30.7K | 0 | 3.88M | $2.06 |
 | gpt-6-luna | 4.13M | 29 | 179.4K | 32.2K | 0 | 3.92M | $0.07 |
 | gpt-6.2-astra | 3.34M | 32 | 216.4K | 6.0K | 0 | 3.12M | $3.22 |
-| codex-openai | 2.50M | 77 | 2.50M | 0 | 0 | 0 | n/a |
-| gpt-5.6-terra | 2.01M | 28 | 372.8K | 18.0K | 0 | 1.62M | $1.29 |
+| gpt-5.6-terra | 2.77M | 43 | 551.0K | 30.5K | 0 | 2.19M | $1.91 |
+| claude-haiku-5-5 | 2.45M | 93 | 202 | 144.4K | 1.10M | 1.20M | $1.11 |
 | claude-sonnet-5 | 1.56M | 24 | 48 | 12.8K | 140.5K | 1.41M | $0.76 |
 | gemini-3.5-flash | 674.3K | 757 | 462.4K | 174.5K | 0 | 0 | $2.26 |
 | gemini-3.1-pro | 462.4K | 420 | 342.0K | 57.8K | 0 | 0 | $1.38 |
@@ -93,7 +94,7 @@ I use Codex, Claude Code and Antigravity CLI across several computers. Token Tra
 | Device ID | Tokens | Events | Input | Output | Writes | Reads | Est. USD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Jerrys-MacBook-Pro-403.local | 12.37B | 77,871 | 416.88M | 43.24M | 97.89M | 11.81B | $10,454.10\* |
-| Jerry-de-ROG | 6.59B | 22,854 | 40.18M | 17.37M | 115.82M | 6.41B | $2,564.46 |
+| Jerry-de-ROG | 6.59B | 22,995 | 40.44M | 17.55M | 117.23M | 6.42B | $2,565.66\* |
 | XR4Empathy | 400.93M | 2,349 | 863.5K | 1.17M | 9.76M | 389.03M | $284.60 |
 
 </details>
@@ -101,9 +102,9 @@ I use Codex, Claude Code and Antigravity CLI across several computers. Token Tra
 <details>
 <summary>Counting and cost estimates</summary>
 
-Input excludes cached reads. The tracker counts cache reads and writes once each. Provider totals include 105,153 tokens without a category. An asterisk marks estimates that exclude unpriced models (2,497,156 tokens in total).
+Input excludes cached reads. The tracker counts cache reads and writes once each. Provider totals include 105,153 tokens without a category. An asterisk marks estimates that exclude unpriced models (5,075,937 tokens in total).
 
-The itemized usage would cost about **$13,303.17\*** at the [reference API rates](pricing.py). Subscription charges can differ. Weeks start on Monday UTC. The first and last weeks can be partial.
+The itemized usage would cost about **$13,304.36\*** at the [reference API rates](pricing.py). Subscription charges can differ. Weeks start on Monday UTC. The first and last weeks can be partial.
 
 </details>
 

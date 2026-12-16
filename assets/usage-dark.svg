@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="270" viewBox="0 0 840 270" role="img" aria-labelledby="title desc">
 <title id="title">AI coding activity</title>
-<desc id="desc">19,355,871,027 tokens including 18,612,585,386 cache reads across 3 devices. Weekly totals by tool, UTC.</desc>
+<desc id="desc">19,363,588,505 tokens including 18,618,459,679 cache reads across 3 devices. Weekly totals by tool, UTC.</desc>
 <rect x=".5" y=".5" width="839" height="269" rx="18" fill="#111820" stroke="#303c4b"/>
 <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">
 <rect x="28" y="30.0" width="3.5" height="10" rx="1.75" fill="#459fff"/>
@@ -11,13 +11,13 @@
 <text x="62" y="41" fill="#f2f6fa" font-size="20" font-weight="650" text-anchor="start">AI coding activity</text>
 <text x="812" y="41" fill="#b1bdcb" font-size="15" font-weight="500" text-anchor="end">190 active days   ·   3 devices   ·   May 13 – Dec 16, 2026</text>
 <text x="28" y="112" font-size="43" font-weight="680" fill="#f2f6fa" letter-spacing="-1">19.36B<tspan dx="8" font-size="22" font-weight="500" letter-spacing="0">tokens</tspan></text>
-<text x="28" y="135" fill="#b1bdcb" font-size="15" font-weight="500" text-anchor="start">Including 18.61B cache reads</text>
+<text x="28" y="135" fill="#b1bdcb" font-size="15" font-weight="500" text-anchor="start">Including 18.62B cache reads</text>
 <circle cx="33" cy="169" r="5" fill="#459fff"/>
 <text x="44" y="174" fill="#f2f6fa" font-size="16" font-weight="500" text-anchor="start">Codex</text>
-<text x="258" y="174" fill="#f2f6fa" font-size="16" font-weight="620" text-anchor="end">9.88B</text>
+<text x="258" y="174" fill="#f2f6fa" font-size="16" font-weight="620" text-anchor="end">9.89B</text>
 <circle cx="33" cy="198" r="5" fill="#ff915f"/>
 <text x="44" y="203" fill="#f2f6fa" font-size="16" font-weight="500" text-anchor="start">Claude Code</text>
-<text x="258" y="203" fill="#f2f6fa" font-size="16" font-weight="620" text-anchor="end">9.47B</text>
+<text x="258" y="203" fill="#f2f6fa" font-size="16" font-weight="620" text-anchor="end">9.48B</text>
 <circle cx="33" cy="227" r="5" fill="#42d0b7"/>
 <text x="44" y="232" fill="#f2f6fa" font-size="16" font-weight="500" text-anchor="start">Antigravity</text>
 <text x="258" y="232" fill="#f2f6fa" font-size="16" font-weight="620" text-anchor="end">1.22M</text>
@@ -68,8 +68,8 @@
 <text x="555.281" y="230" fill="#b1bdcb" font-size="14" font-weight="500" text-anchor="middle">Sep</text>
 <path fill="#459fff" d="M550.17 209.00V208.89Q550.17 208.89 550.17 208.89H560.39Q560.39 208.89 560.39 208.89V209.00Z"/>
 <path fill="#ff915f" d="M550.17 208.89V182.02Q550.17 178.52 553.67 178.52H556.89Q560.39 178.52 560.39 182.02V208.89Z"/>
-<path fill="#459fff" d="M564.36 209.00V150.53Q564.36 150.53 564.36 150.53H574.58Q574.58 150.53 574.58 150.53V209.00Z"/>
-<path fill="#ff915f" d="M564.36 150.53V115.23Q564.36 111.73 567.86 111.73H571.08Q574.58 111.73 574.58 115.23V150.53Z"/>
+<path fill="#459fff" d="M564.36 209.00V150.47Q564.36 150.47 564.36 150.47H574.58Q574.58 150.47 574.58 150.47V209.00Z"/>
+<path fill="#ff915f" d="M564.36 150.47V115.17Q564.36 111.67 567.86 111.67H571.08Q574.58 111.67 574.58 115.17V150.47Z"/>
 <path fill="#459fff" d="M578.55 209.00V208.95Q578.55 208.95 578.55 208.95H588.76Q588.76 208.95 588.76 208.95V209.00Z"/>
 <path fill="#ff915f" d="M578.55 208.95V193.59Q578.55 190.09 582.05 190.09H585.26Q588.76 190.09 588.76 193.59V208.95Z"/>
 <path fill="#459fff" d="M592.74 209.00V203.18Q592.74 203.18 592.74 203.18H602.95Q602.95 203.18 602.95 203.18V209.00Z"/>
@@ -91,13 +91,13 @@
 <path fill="#459fff" d="M692.05 209.00V178.74Q692.05 178.74 692.05 178.74H702.26Q702.26 178.74 702.26 178.74V209.00Z"/>
 <path fill="#ff915f" d="M692.05 178.74V146.42Q692.05 142.92 695.55 142.92H698.76Q702.26 142.92 702.26 146.42V178.74Z"/>
 <path fill="#459fff" d="M706.24 209.00V208.97Q706.24 208.97 706.24 208.97H716.45Q716.45 208.97 716.45 208.97V209.00Z"/>
-<path fill="#ff915f" d="M706.24 208.97V183.14Q706.24 179.64 709.74 179.64H712.95Q716.45 179.64 716.45 183.14V208.97Z"/>
+<path fill="#ff915f" d="M706.24 208.97V183.13Q706.24 179.63 709.74 179.63H712.95Q716.45 179.63 716.45 183.13V208.97Z"/>
 <path fill="#459fff" d="M720.42 209.00V207.87Q720.42 207.87 720.42 207.87H730.64Q730.64 207.87 730.64 207.87V209.00Z"/>
-<path fill="#ff915f" d="M720.42 207.87V150.30Q720.42 146.80 723.92 146.80H727.14Q730.64 146.80 730.64 150.30V207.87Z"/>
+<path fill="#ff915f" d="M720.42 207.87V150.19Q720.42 146.69 723.92 146.69H727.14Q730.64 146.69 730.64 150.19V207.87Z"/>
 <text x="739.719" y="230" fill="#b1bdcb" font-size="14" font-weight="500" text-anchor="middle">Dec</text>
 <path fill="#459fff" d="M734.61 209.00V200.02Q734.61 200.02 734.61 200.02H744.83Q744.83 200.02 744.83 200.02V209.00Z"/>
-<path fill="#ff915f" d="M734.61 200.02V151.23Q734.61 147.73 738.11 147.73H741.33Q744.83 147.73 744.83 151.23V200.02Z"/>
+<path fill="#ff915f" d="M734.61 200.02V151.20Q734.61 147.70 738.11 147.70H741.33Q744.83 147.70 744.83 151.20V200.02Z"/>
 <path fill="#459fff" d="M748.80 209.00V186.86Q748.80 186.86 748.80 186.86H759.01Q759.01 186.86 759.01 186.86V209.00Z"/>
-<path fill="#ff915f" d="M748.80 186.86V157.10Q748.80 153.60 752.30 153.60H755.51Q759.01 153.60 759.01 157.10V186.86Z"/>
+<path fill="#ff915f" d="M748.80 186.86V156.74Q748.80 153.24 752.30 153.24H755.51Q759.01 153.24 759.01 156.74V186.86Z"/>
 </g>
 </svg>
