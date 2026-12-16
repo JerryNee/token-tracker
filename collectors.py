@@ -1,5 +1,6 @@
 """Stream local usage into hourly snapshots. Only collect_local includes project labels."""
 
+import io
 import json
 import os
 import shutil
@@ -93,7 +94,13 @@ def _open(path):
             yield stream
     elif _zstd is not None:
         with _zstd.open(path, "rb") as stream:
-            yield stream
+            # compression.zstd (3.14+) hands back a buffered ZstdFile, but the
+            # zstandard package hands back a raw reader that implements
+            # readinto() and not readline(): iterating it raises
+            # io.UnsupportedOperation, a subclass of OSError, so _entries
+            # counted every compressed rollout as unreadable (250 of 255 files
+            # on Windows/Python 3.10). Wrap only the raw variant.
+            yield stream if isinstance(stream, io.BufferedIOBase) else io.BufferedReader(stream)
     else:
         # Older Python installations can use a local zstd executable, without
         # installing packages in system Python or unpacking sessions to disk.

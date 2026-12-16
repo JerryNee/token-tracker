@@ -49,7 +49,7 @@ class ReportTest(unittest.TestCase):
     def test_variants_are_deterministic_self_contained_and_aggregate_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "README.md").write_text(report.START + report.END)
+            (root / "README.md").write_text(report.START + report.END, encoding="utf-8")
             path = root / "data" / "usage.ndjson"
             for count in [0, 1, 75]:
                 rows = [entry(date(2025, 1, 10) + timedelta(weeks=i),
@@ -58,9 +58,9 @@ class ReportTest(unittest.TestCase):
                 write_records(path, rows)
                 report.generate(root)
                 for name in report.DEVICE_ASSETS:
-                    ET.fromstring((root / "assets" / name).read_text())
+                    ET.fromstring((root / "assets" / name).read_text(encoding="utf-8"))
                 for name in report.ASSETS:
-                    svg = (root / "assets" / name).read_text()
+                    svg = (root / "assets" / name).read_text(encoding="utf-8")
                     ET.fromstring(svg)
                     self.assertNotIn("Notebook", svg)
                     self.assertNotIn("<script", svg)
