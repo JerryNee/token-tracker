@@ -1,36 +1,89 @@
-name: Update Report
+name: Token Tracker
 
 on:
   push:
+    branches: [main]
     paths:
-      - "data/usage.ndjson"
-  schedule:
-    # 每月1日 UTC 00:00 自动刷新（即使没有新数据也更新时间戳）
-    - cron: "0 0 1 * *"
-  workflow_dispatch: # 允许手动触发
+      - data/usage.ndjson
+      - "*.py"
+      - "*.sh"
+      - tests/**
+      - README.md
+      - .github/workflows/report.yml
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  report:
+  test:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python -m unittest discover -s tests
+      - run: python report.py --dashboard
+
+  report:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: token-tracker-report
     permissions:
       contents: write
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      # Always generate from the current ledger, including queued device pushes.
+      - uses: actions/checkout@v6
         with:
-          python-version: "3.11"
-
-      - name: Generate README
-        run: python report.py
-
-      - name: Commit README
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Refresh README and profile charts
         run: |
-          git config user.name  "github-actions[bot]"
+          git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          # 只在 README 有变化时才提交
-          git diff --staged --quiet || git commit -m "report: update README [skip ci]"
-          git push
+          for attempt in 1 2 3; do
+            python report.py
+            git add README.md assets/usage*.svg
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "report: refresh usage and profile charts [skip ci]"
+            if git push origin HEAD:main; then exit 0; fi
+            # Discard only our generated commit in this disposable runner.
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+          done
+          exit 1
+
+      - name: Prepare the public dashboard only
+        if: github.repository == 'JerryNee/token-tracker'
+        run: |
+          python report.py --dashboard
+          mkdir _site
+          cp .preview/dashboard.html _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        if: github.repository == 'JerryNee/token-tracker'
+        with:
+          path: _site
+
+  deploy:
+    needs: report
+    if: github.repository == 'JerryNee/token-tracker' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: token-tracker-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
