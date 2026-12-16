@@ -9,9 +9,9 @@
 <text x="820" y="23" fill="#b1bdcb" font-size="14" font-weight="500" text-anchor="end">Last use (UTC)</text>
 <path d="M20 36H820" stroke="#303c4b"/>
 <text x="20" y="73" fill="#f2f6fa" font-size="16" font-weight="600" text-anchor="start">MacBook Pro</text>
-<text x="236" y="73" fill="#f2f6fa" font-size="17" font-weight="600" text-anchor="end">12.36B</text>
+<text x="236" y="73" fill="#f2f6fa" font-size="17" font-weight="600" text-anchor="end">12.37B</text>
 <text x="343" y="73" fill="#b1bdcb" font-size="16" font-weight="500" text-anchor="end">137</text>
-<text x="676" y="73" fill="#f2f6fa" font-size="16" font-weight="600" text-anchor="end">762.16M</text>
+<text x="676" y="73" fill="#f2f6fa" font-size="16" font-weight="600" text-anchor="end">772.85M</text>
 <text x="820" y="73" fill="#b1bdcb" font-size="15" font-weight="500" text-anchor="end">Dec 16, 2026</text>
 <rect x="382.0" y="60.41" width="5" height="22.59" fill="#ff915f"/>
 <rect x="388.6" y="81" width="5" height="2" rx="1" fill="#303c4b"/>
@@ -42,7 +42,7 @@
 <rect x="553.6" y="70.95" width="5" height="12.05" fill="#459fff"/>
 <rect x="560.2" y="66.08" width="5" height="16.92" fill="#459fff"/>
 <rect x="566.8" y="72.57" width="5" height="10.43" fill="#459fff"/>
-<rect x="573.4" y="81.76" width="5" height="1.24" fill="#459fff"/>
+<rect x="573.4" y="80.70" width="5" height="2.30" fill="#459fff"/>
 <path d="M20 101H820" stroke="#303c4b"/>
 <text x="20" y="138" fill="#f2f6fa" font-size="16" font-weight="600" text-anchor="start">ROG</text>
 <text x="236" y="138" fill="#f2f6fa" font-size="17" font-weight="600" text-anchor="end">6.59B</text>
