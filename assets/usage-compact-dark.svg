@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="346" viewBox="0 0 390 346" role="img" aria-labelledby="title desc">
 <title id="title">AI coding activity</title>
-<desc id="desc">19,363,588,505 tokens including 18,618,459,679 cache reads across 3 devices. Weekly totals by tool, UTC.</desc>
+<desc id="desc">19,367,076,966 tokens including 18,621,922,652 cache reads across 3 devices. Weekly totals by tool, UTC.</desc>
 <rect x=".5" y=".5" width="389" height="345" rx="18" fill="#111820" stroke="#303c4b"/>
 <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">
 <rect x="20" y="24.0" width="3.5" height="10" rx="1.75" fill="#459fff"/>
@@ -11,7 +11,7 @@
 <text x="54" y="35" fill="#f2f6fa" font-size="18" font-weight="650" text-anchor="start">AI coding activity</text>
 <text x="20" y="61" fill="#b1bdcb" font-size="14" font-weight="500" text-anchor="start">May 13 – Dec 16, 2026</text>
 <text x="370" y="35" fill="#b1bdcb" font-size="14" font-weight="500" text-anchor="end">3 devices</text>
-<text x="20" y="108" font-size="35" font-weight="680" fill="#f2f6fa" letter-spacing="-1">19.36B<tspan dx="8" font-size="18" font-weight="500" letter-spacing="0">tokens</tspan></text>
+<text x="20" y="108" font-size="35" font-weight="680" fill="#f2f6fa" letter-spacing="-1">19.37B<tspan dx="8" font-size="18" font-weight="500" letter-spacing="0">tokens</tspan></text>
 <text x="20" y="131" fill="#b1bdcb" font-size="14" font-weight="500" text-anchor="start">Including 18.62B cache reads</text>
 <text x="370" y="108" fill="#b1bdcb" font-size="14" font-weight="500" text-anchor="end">190 active days</text>
 <circle cx="25" cy="289" r="5" fill="#459fff"/>
@@ -99,7 +99,7 @@
 <text x="314.516" y="260" fill="#b1bdcb" font-size="12" font-weight="500" text-anchor="middle">Dec</text>
 <path fill="#459fff" d="M311.04 239.00V232.66Q311.04 232.66 311.04 232.66H317.99Q317.99 232.66 317.99 232.66V239.00Z"/>
 <path fill="#ff915f" d="M311.04 232.66V199.21Q311.04 195.73 314.52 195.73H314.52Q317.99 195.73 317.99 199.21V232.66Z"/>
-<path fill="#459fff" d="M320.70 239.00V223.37Q320.70 223.37 320.70 223.37H327.65Q327.65 223.37 327.65 223.37V239.00Z"/>
-<path fill="#ff915f" d="M320.70 223.37V203.12Q320.70 199.64 324.17 199.64H324.17Q327.65 199.64 327.65 203.12V223.37Z"/>
+<path fill="#459fff" d="M320.70 239.00V223.19Q320.70 223.19 320.70 223.19H327.65Q327.65 223.19 327.65 223.19V239.00Z"/>
+<path fill="#ff915f" d="M320.70 223.19V202.93Q320.70 199.46 324.17 199.46H324.17Q327.65 199.46 327.65 202.93V223.19Z"/>
 </g>
 </svg>
