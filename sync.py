@@ -4,6 +4,7 @@
 直接读取本地会话文件，按小时聚合后备份。
 """
 
+import io
 import json
 import subprocess
 import sys
@@ -13,6 +14,13 @@ import os
 from pathlib import Path
 from datetime import datetime, timezone
 import re as _re
+
+# Codex 把 rollout 会话压成 .jsonl.zst。zstandard 非标准库，缺了也不该让整次 sync 崩掉：
+# 取不到就跳过压缩文件并在结尾提示（装法：pip install zstandard）。
+try:
+    import zstandard as _zstd
+except ImportError:
+    _zstd = None
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -52,6 +60,9 @@ DEVICE = _canonical_device()
 # ── Pricing (USD per 1M tokens) ─────────────────────────────────────────────
 # 价格核对日期：2026-12-15。来源见各分组注释。cache_write 为 5 分钟 TTL 档，
 # cache_read 为缓存命中价。三个脚本的这张表必须保持一致。
+# ── Pricing (USD per 1M tokens) ─────────────────────────────────────────────
+# 价格核对日期：2026-12-15。来源见各分组注释。cache_write 为 5 分钟 TTL 档，
+# cache_read 为缓存命中价。三个脚本的这张表必须保持一致。
 PRICING = {
     # ── Anthropic（platform.claude.com/docs/en/about-claude/pricing，2026-12-15 查）
     "claude-fable-5-2":          {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.2},
@@ -88,6 +99,7 @@ PRICING = {
     "gpt-5.4-nano":              {"input": 0.2, "output": 1.25, "cache_write": 0.00, "cache_read": 0.02},
     "gpt-5.2":                   {"input": 1.75, "output": 14.00, "cache_write": 0.00, "cache_read": 0.175},
     "gpt-5.1":                   {"input": 1.25, "output": 10.00, "cache_write": 0.00, "cache_read": 0.125},
+    "codex-auto-review":         {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.1},
     "gpt-4.1":                   {"input": 2.00, "output": 8.00, "cache_write": 0.00, "cache_read": 0.5},
     "gpt-4.1-mini":              {"input": 0.4, "output": 1.6, "cache_write": 0.00, "cache_read": 0.1},
     "gpt-4o":                    {"input": 2.5, "output": 10.00, "cache_write": 0.00, "cache_read": 1.25},
@@ -394,6 +406,63 @@ def _codex_usage_parts(usage: dict):
     return None
 
 
+def _codex_session_files() -> list:
+    """收集所有 Codex 会话文件（未压缩 + zstd 压缩）。
+
+    Codex 会把 rollout 压成 .jsonl.zst；本机 255 个会话文件里 250 个是压缩的。旧实现
+    只 glob("*.jsonl")，于是 98% 的会话被静默跳过（9~11 月整段用量从未进过统计）。
+    archived_sessions/（TUI 里归档的会话）同样纳入：去重键是全局的
+    (session_id, 累计 total, last total)，即便归档目录存的是副本也不会重复计数。
+
+    排序键必须剥掉 .zst 后缀。下游去重依赖"原始会话文件排在 resume 回放文件之前"
+    这一顺序（文件名内嵌 ISO 时间）；若压缩文件因扩展名多出 4 个字符而排到同名
+    .jsonl 之后，同一批事件就会被归进 resume 时刻的小时桶。
+    """
+    files: list = []
+    for d in (CODEX_DIR, CODEX_DIR.parent / "archived_sessions"):
+        if d.exists():
+            files.extend(d.rglob("*.jsonl"))
+            files.extend(d.rglob("*.jsonl.zst"))
+    return sorted(files, key=lambda f: str(f)[:-4] if str(f).endswith(".zst") else str(f))
+
+
+def _codex_open(path: Path):
+    """按文本行打开会话文件，.zst 透明解压；缺 zstandard 时返回 None。"""
+    if path.name.endswith(".zst"):
+        if _zstd is None:
+            return None
+        fh = open(path, "rb")
+        try:
+            return io.TextIOWrapper(
+                _zstd.ZstdDecompressor().stream_reader(fh),
+                encoding="utf-8", errors="replace",
+            )
+        except Exception:
+            fh.close()
+            raise
+    return open(path, encoding="utf-8", errors="replace")
+
+
+def _codex_entry_model(entry: dict):
+    """从单条事件里取模型名，取不到返回 None。
+
+    Codex 并不把模型记在 session_meta 里——本机 255 个文件的 session_meta.payload.model
+    全是 null，所以旧实现永远落到 config.toml 的兜底值上，而 TUI 里 /model 切换不会
+    改写 config.toml，导致所有会话被贴上同一个过期标签。真实模型写在两类事件上，
+    且切换后会再写一条：同一会话里模型是会变的，故按事件流跟踪"当前模型"。
+    """
+    payload = entry.get("payload") or {}
+    if entry.get("type") == "turn_context":
+        m = payload.get("model")
+        if isinstance(m, str) and m:
+            return m
+    if payload.get("type") == "thread_settings_applied":
+        m = (payload.get("thread_settings") or {}).get("model")
+        if isinstance(m, str) and m:
+            return m
+    return None
+
+
 def parse_codex_sessions() -> list:
     if not CODEX_DIR.exists():
         print(f"  找不到 Codex 数据目录: {CODEX_DIR}")
@@ -408,12 +477,57 @@ def parse_codex_sessions() -> list:
     # 单调递增，(cum,last) 逐轮唯一；last=0 的空事件贡献 0，重复丢弃无害。文件按名（内嵌 ISO
     # 时间）排序处理，令原始会话先于 resume 文件，事件归到最早出现的小时。
     seen_events: set[tuple[str, int, int]] = set()
+    skipped_compressed = 0
+    unlabeled_files = 0
 
-    for jsonl_file in sorted(CODEX_DIR.rglob("*.jsonl")):
-        session_id = jsonl_file.stem
-        model = fallback_model
+    def add(model: str, hour_start: str, parts) -> None:
+        input_tokens, cached_input_tokens, cache_creation_input_tokens, output_tokens = parts
+        b = buckets.setdefault((model, hour_start), {
+            "source":                      "codex",
+            "model":                       model,
+            "hour_start":                  hour_start,
+            "device":                      DEVICE,
+            "input_tokens":                0,
+            "cached_input_tokens":         0,
+            "cache_creation_input_tokens": 0,
+            "output_tokens":               0,
+            "total_tokens":                0,
+            "conversations":               0,
+        })
+        b["input_tokens"]                += input_tokens
+        b["cached_input_tokens"]         += cached_input_tokens
+        b["cache_creation_input_tokens"] += cache_creation_input_tokens
+        b["output_tokens"]               += output_tokens
+        b["conversations"]               += 1
+        b["total_tokens"] = (
+            b["input_tokens"] + b["cached_input_tokens"]
+            + b["cache_creation_input_tokens"] + b["output_tokens"]
+        )
+
+    for session_file in _codex_session_files():
+        name = session_file.name
+        if name.endswith(".jsonl.zst"):
+            session_id = name[:-len(".jsonl.zst")]
+        elif name.endswith(".jsonl"):
+            session_id = name[:-len(".jsonl")]
+        else:
+            session_id = session_file.stem
+
+        model = None
+        # 本机 57/255 个文件的首个 token_count 早于首个 model 事件。这些用量先挂起，
+        # 等文件里出现模型名后回填；整个文件都没有模型事件时才退回 config.toml 的值。
+        pending: list = []
+
         try:
-            with open(jsonl_file, encoding="utf-8") as f:
+            stream = _codex_open(session_file)
+        except (OSError, PermissionError):
+            continue
+        if stream is None:
+            skipped_compressed += 1
+            continue
+
+        try:
+            with stream as f:
                 for line in f:
                     line = line.strip()
                     if not line:
@@ -424,12 +538,18 @@ def parse_codex_sessions() -> list:
                         continue
 
                     if entry.get("type") == "session_meta":
-                        payload = entry.get("payload", {})
-                        session_id = payload.get("id") or session_id
-                        model = payload.get("model") or fallback_model
+                        session_id = (entry.get("payload") or {}).get("id") or session_id
                         continue
 
-                    payload = entry.get("payload", {})
+                    found = _codex_entry_model(entry)
+                    if found:
+                        model = found
+                        for hour_start, parts in pending:
+                            add(model, hour_start, parts)
+                        pending = []
+                        continue
+
+                    payload = entry.get("payload") or {}
                     if entry.get("type") != "event_msg" or payload.get("type") != "token_count":
                         continue
 
@@ -460,31 +580,25 @@ def parse_codex_sessions() -> list:
                         continue
                     seen_events.add(event_key)
 
-                    input_tokens, cached_input_tokens, cache_creation_input_tokens, output_tokens = parts
-                    key = (model, hour_start)
-                    b = buckets.setdefault(key, {
-                        "source":                      "codex",
-                        "model":                       model,
-                        "hour_start":                  hour_start,
-                        "device":                      DEVICE,
-                        "input_tokens":                0,
-                        "cached_input_tokens":         0,
-                        "cache_creation_input_tokens": 0,
-                        "output_tokens":               0,
-                        "total_tokens":                0,
-                        "conversations":               0,
-                    })
-                    b["input_tokens"]                += input_tokens
-                    b["cached_input_tokens"]         += cached_input_tokens
-                    b["cache_creation_input_tokens"] += cache_creation_input_tokens
-                    b["output_tokens"]               += output_tokens
-                    b["conversations"]               += 1
-                    b["total_tokens"] = (
-                        b["input_tokens"] + b["cached_input_tokens"]
-                        + b["cache_creation_input_tokens"] + b["output_tokens"]
-                    )
+                    if model is None:
+                        pending.append((hour_start, parts))
+                    else:
+                        add(model, hour_start, parts)
         except (OSError, PermissionError):
             continue
+        except Exception as exc:                      # zstd 解压失败等
+            print(f"  跳过无法读取的会话文件 {name}: {exc}")
+            continue
+
+        if pending:
+            unlabeled_files += 1
+            for hour_start, parts in pending:
+                add(fallback_model, hour_start, parts)
+
+    if skipped_compressed:
+        print(f"  ⚠️  跳过 {skipped_compressed} 个压缩会话文件（缺 zstandard，装法: pip install zstandard）")
+    if unlabeled_files:
+        print(f"  ℹ️  {unlabeled_files} 个会话文件未记录模型名，按 config.toml 的 {fallback_model} 计")
 
     return list(buckets.values())
 

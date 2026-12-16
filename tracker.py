@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Token usage tracker for Claude Code and other AI coding tools."""
 
+import io
 import json
 import os
 import sys
@@ -13,6 +14,12 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Optional
+
+# 与 sync.py 一致：Codex 的 rollout 多为 .jsonl.zst，缺 zstandard 时降级跳过而非崩溃。
+try:
+    import zstandard as _zstd
+except ImportError:
+    _zstd = None
 
 def _canonical_device() -> str:
     """与 sync.py 保持一致：macOS 优先用 scutil LocalHostName（跨网络稳定）。"""
@@ -36,6 +43,9 @@ def _canonical_device() -> str:
 
 DEVICE = _canonical_device()
 
+# ── Pricing (USD per 1M tokens) ─────────────────────────────────────────────
+# 价格核对日期：2026-12-15。来源见各分组注释。cache_write 为 5 分钟 TTL 档，
+# cache_read 为缓存命中价。三个脚本的这张表必须保持一致。
 # ── Pricing (USD per 1M tokens) ─────────────────────────────────────────────
 # 价格核对日期：2026-12-15。来源见各分组注释。cache_write 为 5 分钟 TTL 档，
 # cache_read 为缓存命中价。三个脚本的这张表必须保持一致。
@@ -75,6 +85,7 @@ PRICING = {
     "gpt-5.4-nano":              {"input": 0.2, "output": 1.25, "cache_write": 0.00, "cache_read": 0.02},
     "gpt-5.2":                   {"input": 1.75, "output": 14.00, "cache_write": 0.00, "cache_read": 0.175},
     "gpt-5.1":                   {"input": 1.25, "output": 10.00, "cache_write": 0.00, "cache_read": 0.125},
+    "codex-auto-review":         {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.1},
     "gpt-4.1":                   {"input": 2.00, "output": 8.00, "cache_write": 0.00, "cache_read": 0.5},
     "gpt-4.1-mini":              {"input": 0.4, "output": 1.6, "cache_write": 0.00, "cache_read": 0.1},
     "gpt-4o":                    {"input": 2.5, "output": 10.00, "cache_write": 0.00, "cache_read": 1.25},
@@ -401,6 +412,48 @@ def parse_claude_sessions(since: Optional[datetime] = None) -> list[UsageRecord]
     return records
 
 
+def _codex_session_files() -> list:
+    """所有 Codex 会话文件（含 .jsonl.zst 与 archived_sessions/）。详见 sync.py 同名函数。"""
+    files: list = []
+    for d in (CODEX_DIR, CODEX_DIR.parent / "archived_sessions"):
+        if d.exists():
+            files.extend(d.rglob("*.jsonl"))
+            files.extend(d.rglob("*.jsonl.zst"))
+    return sorted(files, key=lambda f: str(f)[:-4] if str(f).endswith(".zst") else str(f))
+
+
+def _codex_open(path: Path):
+    """按文本行打开会话文件，.zst 透明解压；缺 zstandard 时返回 None。"""
+    if path.name.endswith(".zst"):
+        if _zstd is None:
+            return None
+        fh = open(path, "rb")
+        try:
+            return io.TextIOWrapper(
+                _zstd.ZstdDecompressor().stream_reader(fh),
+                encoding="utf-8", errors="replace",
+            )
+        except Exception:
+            fh.close()
+            raise
+    return open(path, encoding="utf-8", errors="replace")
+
+
+def _codex_entry_model(entry: dict):
+    """单条事件里的模型名。Codex 不在 session_meta 记模型，而是写在 turn_context 与
+    thread_settings_applied 上，且 /model 切换后会再写一条。详见 sync.py 同名函数。"""
+    payload = entry.get("payload") or {}
+    if entry.get("type") == "turn_context":
+        m = payload.get("model")
+        if isinstance(m, str) and m:
+            return m
+    if payload.get("type") == "thread_settings_applied":
+        m = (payload.get("thread_settings") or {}).get("model")
+        if isinstance(m, str) and m:
+            return m
+    return None
+
+
 def parse_codex_sessions(since: Optional[datetime] = None) -> list[UsageRecord]:
     records: list[UsageRecord] = []
     if not CODEX_DIR.exists():
@@ -408,14 +461,44 @@ def parse_codex_sessions(since: Optional[datetime] = None) -> list[UsageRecord]:
 
     fallback_model = _codex_default_model()
     seen_events: set[tuple[str, str, int, int]] = set()
+    skipped_compressed = 0
 
-    for jsonl_file in CODEX_DIR.rglob("*.jsonl"):
-        session_id = jsonl_file.stem
+    for session_file in _codex_session_files():
+        name = session_file.name
+        if name.endswith(".jsonl.zst"):
+            session_id = name[:-len(".jsonl.zst")]
+        elif name.endswith(".jsonl"):
+            session_id = name[:-len(".jsonl")]
+        else:
+            session_id = session_file.stem
         project_name = "Codex Workspace"
-        model = fallback_model
+        model = None
+        pending: list = []          # model 事件之前的 token_count，待回填
+
+        def emit(mdl, ts, parts):
+            input_tokens, cache_read_tokens, cache_write_tokens, output_tokens = parts
+            records.append(UsageRecord(
+                timestamp=ts,
+                project=project_name,
+                session_id=session_id,
+                model=mdl,
+                device=DEVICE,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                cache_write_tokens=cache_write_tokens,
+                cache_read_tokens=cache_read_tokens,
+            ))
 
         try:
-            with open(jsonl_file, encoding="utf-8") as f:
+            stream = _codex_open(session_file)
+        except (OSError, PermissionError):
+            continue
+        if stream is None:
+            skipped_compressed += 1
+            continue
+
+        try:
+            with stream as f:
                 for line in f:
                     line = line.strip()
                     if not line:
@@ -426,13 +509,20 @@ def parse_codex_sessions(since: Optional[datetime] = None) -> list[UsageRecord]:
                         continue
 
                     if entry.get("type") == "session_meta":
-                        payload = entry.get("payload", {})
+                        payload = entry.get("payload", {}) or {}
                         session_id = payload.get("id") or session_id
                         project_name = path_to_project_name(payload.get("cwd", ""))
-                        model = payload.get("model") or fallback_model
                         continue
 
-                    payload = entry.get("payload", {})
+                    found = _codex_entry_model(entry)
+                    if found:
+                        model = found
+                        for ts, parts in pending:
+                            emit(model, ts, parts)
+                        pending = []
+                        continue
+
+                    payload = entry.get("payload", {}) or {}
                     if entry.get("type") != "event_msg" or payload.get("type") != "token_count":
                         continue
 
@@ -466,20 +556,21 @@ def parse_codex_sessions(since: Optional[datetime] = None) -> list[UsageRecord]:
                         continue
                     seen_events.add(event_key)
 
-                    input_tokens, cache_read_tokens, cache_write_tokens, output_tokens = parts
-                    records.append(UsageRecord(
-                        timestamp=ts,
-                        project=project_name,
-                        session_id=session_id,
-                        model=model,
-                        device=DEVICE,
-                        input_tokens=input_tokens,
-                        output_tokens=output_tokens,
-                        cache_write_tokens=cache_write_tokens,
-                        cache_read_tokens=cache_read_tokens,
-                    ))
+                    if model is None:
+                        pending.append((ts, parts))
+                    else:
+                        emit(model, ts, parts)
         except (OSError, PermissionError):
             continue
+        except Exception as exc:
+            print(f"  跳过无法读取的会话文件 {name}: {exc}", file=sys.stderr)
+            continue
+
+        for ts, parts in pending:
+            emit(fallback_model, ts, parts)
+
+    if skipped_compressed:
+        print(f"  ⚠️  跳过 {skipped_compressed} 个压缩会话文件（pip install zstandard）", file=sys.stderr)
 
     return records
 

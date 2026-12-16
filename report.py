@@ -16,6 +16,9 @@ DATA_FILE = REPO_DIR / "data" / "usage.ndjson"
 # ── Pricing (USD per 1M tokens) ─────────────────────────────────────────────
 # 价格核对日期：2026-12-15。来源见各分组注释。cache_write 为 5 分钟 TTL 档，
 # cache_read 为缓存命中价。三个脚本的这张表必须保持一致。
+# ── Pricing (USD per 1M tokens) ─────────────────────────────────────────────
+# 价格核对日期：2026-12-15。来源见各分组注释。cache_write 为 5 分钟 TTL 档，
+# cache_read 为缓存命中价。三个脚本的这张表必须保持一致。
 PRICING = {
     # ── Anthropic（platform.claude.com/docs/en/about-claude/pricing，2026-12-15 查）
     "claude-fable-5-2":          {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.2},
@@ -52,6 +55,7 @@ PRICING = {
     "gpt-5.4-nano":              {"input": 0.2, "output": 1.25, "cache_write": 0.00, "cache_read": 0.02},
     "gpt-5.2":                   {"input": 1.75, "output": 14.00, "cache_write": 0.00, "cache_read": 0.175},
     "gpt-5.1":                   {"input": 1.25, "output": 10.00, "cache_write": 0.00, "cache_read": 0.125},
+    "codex-auto-review":         {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.1},
     "gpt-4.1":                   {"input": 2.00, "output": 8.00, "cache_write": 0.00, "cache_read": 0.5},
     "gpt-4.1-mini":              {"input": 0.4, "output": 1.6, "cache_write": 0.00, "cache_read": 0.1},
     "gpt-4o":                    {"input": 2.5, "output": 10.00, "cache_write": 0.00, "cache_read": 1.25},
