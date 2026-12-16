@@ -13,46 +13,70 @@ REPO_DIR  = Path(__file__).parent
 DATA_FILE = REPO_DIR / "data" / "usage.ndjson"
 
 # ── 定价（USD / 1M tokens）──────────────────────────────────────────────────
+# ── Pricing (USD per 1M tokens) ─────────────────────────────────────────────
+# 价格核对日期：2026-12-15。来源见各分组注释。cache_write 为 5 分钟 TTL 档，
+# cache_read 为缓存命中价。三个脚本的这张表必须保持一致。
 PRICING = {
-    "claude-fable-5-1":           {"input": 10.00, "output": 50.00, "cache_write": 12.50, "cache_read": 0.25},
-    "claude-fable-5":             {"input": 10.00, "output": 50.00, "cache_write": 12.50, "cache_read": 1.00},
-    "claude-opus-5-5":           {"input":  4.00, "output": 20.00, "cache_write":  5.00, "cache_read": 0.20},
-    "claude-opus-5":             {"input":  5.00, "output": 25.00, "cache_write":  6.25, "cache_read": 0.50},
-    "claude-opus-4-8":           {"input":  5.00, "output": 25.00, "cache_write":  6.25, "cache_read": 0.50},
-    "claude-opus-4-7":           {"input":  5.00, "output": 25.00, "cache_write":  6.25, "cache_read": 0.50},
-    "claude-opus-4-6":           {"input":  5.00, "output": 25.00, "cache_write":  6.25, "cache_read": 0.50},
-    "claude-opus-4-5":           {"input":  5.00, "output": 25.00, "cache_write":  6.25, "cache_read": 0.50},
-    "claude-sonnet-4-6":         {"input":  3.00, "output": 15.00, "cache_write":  3.75, "cache_read": 0.30},
-    "claude-sonnet-4-5":         {"input":  3.00, "output": 15.00, "cache_write":  3.75, "cache_read": 0.30},
-    # Claude Sonnet 5 — 引导价 $2/$10（至 2026-08-31），2026-09-01 起标准价 $3/$15。
-    # 同一 model ID 分段计价：值为按 from 升序的档位列表，见 _price_row()。
-    "claude-sonnet-5": [
-        {"from": "2026-01-01", "input":  2.00, "output": 10.00, "cache_write":  2.50, "cache_read": 0.20},
-        {"from": "2026-09-01", "input":  3.00, "output": 15.00, "cache_write":  3.75, "cache_read": 0.30},
+    # ── Anthropic（platform.claude.com/docs/en/about-claude/pricing，2026-12-15 查）
+    "claude-fable-5-2":          {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.2},
+    "claude-fable-5-1":          {"input": 10.00, "output": 50.00, "cache_write": 12.5, "cache_read": 0.25},
+    "claude-fable-5":            {"input": 10.00, "output": 50.00, "cache_write": 12.5, "cache_read": 1.00},
+    "claude-opus-5-5":           {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.2},
+    "claude-opus-5":             {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.5},
+    "claude-opus-4-8":           {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.5},
+    "claude-opus-4-7":           {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.5},
+    "claude-opus-4-6":           {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.5},
+    "claude-opus-4-5":           {"input": 5.00, "output": 25.00, "cache_write": 6.25, "cache_read": 0.5},
+    "claude-sonnet-5-5":         {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.1},
+    "claude-sonnet-5":           {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.2},
+    "claude-sonnet-4-6":         {"input": 3.00, "output": 15.00, "cache_write": 3.75, "cache_read": 0.3},
+    "claude-sonnet-4-5":         {"input": 3.00, "output": 15.00, "cache_write": 3.75, "cache_read": 0.3},
+    "claude-haiku-5-5":          {"input": 0.5, "output": 2.5, "cache_write": 0.625, "cache_read": 0.05},
+    "claude-haiku-4-5-20251001": {"input": 1.00, "output": 5.00, "cache_write": 1.25, "cache_read": 0.1},
+    "claude-haiku-4-5":          {"input": 1.00, "output": 5.00, "cache_write": 1.25, "cache_read": 0.1},
+    # ── OpenAI（developers.openai.com/api/docs/pricing，Standard 短上下文）
+    "gpt-6.3-astra":             {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.4},
+    "gpt-6.2-astra":             {"input": 8.00, "output": 40.00, "cache_write": 10.00, "cache_read": 0.4},
+    "gpt-6.2-sol":               {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.1},
+    "gpt-6.1-sol":               {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.1},
+    "gpt-6.1-terra":             {"input": 1.00, "output": 5.00, "cache_write": 1.25, "cache_read": 0.05},
+    "gpt-6-astra":               {"input": 10.00, "output": 50.00, "cache_write": 12.5, "cache_read": 1.00},
+    "gpt-6-sol":                 {"input": 2.00, "output": 10.00, "cache_write": 2.5, "cache_read": 0.2},
+    "gpt-6-luna":                {"input": 0.1, "output": 0.5, "cache_write": 0.125, "cache_read": 0.01},
+    "gpt-5.6-sol":               {"input": 5.00, "output": 30.00, "cache_write": 6.25, "cache_read": 0.5},
+    "gpt-5.6-terra":             {"input": 2.00, "output": 12.00, "cache_write": 2.5, "cache_read": 0.2},
+    "gpt-5.6-luna":              {"input": 0.2, "output": 1.2, "cache_write": 0.25, "cache_read": 0.02},
+    "gpt-5.5":                   {"input": 5.00, "output": 30.00, "cache_write": 0.00, "cache_read": 0.5},
+    "gpt-5.4":                   {"input": 2.5, "output": 15.00, "cache_write": 0.00, "cache_read": 0.25},
+    "gpt-5.4-mini":              {"input": 0.75, "output": 4.5, "cache_write": 0.00, "cache_read": 0.075},
+    "gpt-5.4-nano":              {"input": 0.2, "output": 1.25, "cache_write": 0.00, "cache_read": 0.02},
+    "gpt-5.2":                   {"input": 1.75, "output": 14.00, "cache_write": 0.00, "cache_read": 0.175},
+    "gpt-5.1":                   {"input": 1.25, "output": 10.00, "cache_write": 0.00, "cache_read": 0.125},
+    "gpt-4.1":                   {"input": 2.00, "output": 8.00, "cache_write": 0.00, "cache_read": 0.5},
+    "gpt-4.1-mini":              {"input": 0.4, "output": 1.6, "cache_write": 0.00, "cache_read": 0.1},
+    "gpt-4o":                    {"input": 2.5, "output": 10.00, "cache_write": 0.00, "cache_read": 1.25},
+    "gpt-4o-mini":               {"input": 0.15, "output": 0.6, "cache_write": 0.00, "cache_read": 0.075},
+    "o3":                        {"input": 10.00, "output": 40.00, "cache_write": 0.00, "cache_read": 2.5},
+    "o4-mini":                   {"input": 1.1, "output": 4.4, "cache_write": 0.00, "cache_read": 0.275},
+    # ── Gemini（aistudio.google.com/docs/pricing，Paid/Standard）
+    "gemini-4-carbon":           {"input": 4.00, "output": 20.00, "cache_write": 0.00, "cache_read": 0.2},
+    "gemini-4-neon":             {"input": 3.00, "output": 15.00, "cache_write": 0.00, "cache_read": 0.15},
+    "gemini-4-hydrogen":         {"input": 1.5, "output": 7.5, "cache_write": 0.00, "cache_read": 0.075},
+    "gemini-4-argon":            {"input": 4.00, "output": 20.00, "cache_write": 0.00, "cache_read": 0.2},
+    "gemini-3.8-flash":          [
+        {"from": "2026-01-01", "input": 0.75, "output": 3.75, "cache_write": 0.00, "cache_read": 0.075},
+        {"from": "2027-01-01", "input": 1.5, "output": 7.5, "cache_write": 0.00, "cache_read": 0.15},
     ],
-    "claude-haiku-4-5-20251001": {"input":  1.00, "output":  5.00, "cache_write":  1.25, "cache_read": 0.10},
-    "claude-haiku-4-5":          {"input":  1.00, "output":  5.00, "cache_write":  1.25, "cache_read": 0.10},
-    # OpenAI / GPT 系列（API 标准价估算）
-    "gpt-6.1-sol":                {"input":  2.00, "output": 10.00, "cache_write":  2.50,  "cache_read": 0.10},
-    "gpt-5.6-sol":                {"input":  5.00, "output": 30.00, "cache_write":  6.25,  "cache_read": 0.50},
-    "gpt-5.6-terra":              {"input":  2.50, "output": 15.00, "cache_write":  3.125, "cache_read": 0.25},
-    "gpt-5.6-luna":               {"input":  1.00, "output":  6.00, "cache_write":  1.25,  "cache_read": 0.10},
-    "gpt-5.5":                    {"input":  5.00, "output": 30.00, "cache_write":  0.00, "cache_read": 0.50},
-    "gpt-5.4":                    {"input":  2.50, "output": 15.00, "cache_write":  0.00, "cache_read": 0.25},
-    "gpt-5.4-mini":               {"input":  0.75, "output":  4.50, "cache_write":  0.00, "cache_read": 0.075},
-    "gpt-4o":                    {"input":  2.50, "output": 10.00, "cache_write":  0.00, "cache_read": 1.25},
-    "gpt-4o-mini":               {"input":  0.15, "output":  0.60, "cache_write":  0.00, "cache_read": 0.075},
-    "gpt-4.1":                   {"input":  2.00, "output":  8.00, "cache_write":  0.00, "cache_read": 0.50},
-    "gpt-4.1-mini":              {"input":  0.40, "output":  1.60, "cache_write":  0.00, "cache_read": 0.10},
-    "o3":                        {"input": 10.00, "output": 40.00, "cache_write":  0.00, "cache_read": 2.50},
-    "o4-mini":                   {"input":  1.10, "output":  4.40, "cache_write":  0.00, "cache_read": 0.275},
-    # Gemini models
-    "gemini-3.5-flash":          {"input":  1.50, "output":  9.00, "cache_write":  0.375,  "cache_read": 0.15},
-    "gemini-3.1-pro":            {"input":  2.00, "output": 12.00, "cache_write":  0.50,   "cache_read": 0.20},
-    "gemini-2.5-pro":            {"input":  1.25, "output": 10.00, "cache_write":  0.3125, "cache_read": 0.125},
-    "gemini-2.5-flash":          {"input":  0.30, "output":  2.50, "cache_write":  0.075,  "cache_read": 0.03},
-    "gemini-2.0-pro":            {"input":  1.25, "output":  5.00, "cache_write":  0.3125, "cache_read": 0.125},
-    "gemini-2.0-flash":          {"input":  0.075,"output":  0.30, "cache_write":  0.01875,"cache_read": 0.01875},
+    "gemini-3.6-flash":          [
+        {"from": "2026-01-01", "input": 0.75, "output": 3.75, "cache_write": 0.00, "cache_read": 0.075},
+        {"from": "2027-01-01", "input": 1.5, "output": 7.5, "cache_write": 0.00, "cache_read": 0.15},
+    ],
+    "gemini-3.5-flash":          {"input": 1.5, "output": 9.00, "cache_write": 0.375, "cache_read": 0.15},
+    "gemini-3.1-pro":            {"input": 2.00, "output": 12.00, "cache_write": 0.5, "cache_read": 0.2},
+    "gemini-2.5-pro":            {"input": 1.25, "output": 10.00, "cache_write": 0.3125, "cache_read": 0.125},
+    "gemini-2.5-flash":          {"input": 0.3, "output": 2.5, "cache_write": 0.075, "cache_read": 0.03},
+    "gemini-2.0-pro":            {"input": 1.25, "output": 5.00, "cache_write": 0.3125, "cache_read": 0.125},
+    "gemini-2.0-flash":          {"input": 0.075, "output": 0.3, "cache_write": 0.01875, "cache_read": 0.01875},
 }
 
 # 工具来源的中文名
