@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="270" viewBox="0 0 840 270" role="img" aria-labelledby="title desc">
 <title id="title">AI coding activity</title>
-<desc id="desc">19,483,014,953 tokens including 18,733,864,616 cache reads across 3 devices. Weekly totals by tool, UTC.</desc>
+<desc id="desc">19,489,434,661 tokens including 18,740,092,712 cache reads across 3 devices. Weekly totals by tool, UTC.</desc>
 <rect x=".5" y=".5" width="839" height="269" rx="18" fill="#ffffff" stroke="#dce3eb"/>
 <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">
 <rect x="28" y="30.0" width="3.5" height="10" rx="1.75" fill="#0876e1"/>
@@ -9,15 +9,15 @@
 <rect x="43" y="22.5" width="3.5" height="25" rx="1.75" fill="#0876e1"/>
 <rect x="48" y="30.5" width="3.5" height="9" rx="1.75" fill="#0876e1"/>
 <text x="62" y="41" fill="#15191f" font-size="20" font-weight="650" text-anchor="start">AI coding activity</text>
-<text x="812" y="41" fill="#515e6d" font-size="15" font-weight="500" text-anchor="end">194 active days   ·   3 devices   ·   May 13 – Dec 28, 2026</text>
-<text x="28" y="112" font-size="43" font-weight="680" fill="#15191f" letter-spacing="-1">19.48B<tspan dx="8" font-size="22" font-weight="500" letter-spacing="0">tokens</tspan></text>
-<text x="28" y="135" fill="#515e6d" font-size="15" font-weight="500" text-anchor="start">Including 18.73B cache reads</text>
+<text x="812" y="41" fill="#515e6d" font-size="15" font-weight="500" text-anchor="end">195 active days   ·   3 devices   ·   May 13 – Dec 30, 2026</text>
+<text x="28" y="112" font-size="43" font-weight="680" fill="#15191f" letter-spacing="-1">19.49B<tspan dx="8" font-size="22" font-weight="500" letter-spacing="0">tokens</tspan></text>
+<text x="28" y="135" fill="#515e6d" font-size="15" font-weight="500" text-anchor="start">Including 18.74B cache reads</text>
 <circle cx="33" cy="169" r="5" fill="#0876e1"/>
 <text x="44" y="174" fill="#15191f" font-size="16" font-weight="500" text-anchor="start">Codex</text>
 <text x="258" y="174" fill="#15191f" font-size="16" font-weight="620" text-anchor="end">9.95B</text>
 <circle cx="33" cy="198" r="5" fill="#e36532"/>
 <text x="44" y="203" fill="#15191f" font-size="16" font-weight="500" text-anchor="start">Claude Code</text>
-<text x="258" y="203" fill="#15191f" font-size="16" font-weight="620" text-anchor="end">9.53B</text>
+<text x="258" y="203" fill="#15191f" font-size="16" font-weight="620" text-anchor="end">9.54B</text>
 <circle cx="33" cy="227" r="5" fill="#008779"/>
 <text x="44" y="232" fill="#15191f" font-size="16" font-weight="500" text-anchor="start">Antigravity</text>
 <text x="258" y="232" fill="#15191f" font-size="16" font-weight="620" text-anchor="end">1.22M</text>
@@ -99,6 +99,7 @@
 <path fill="#0876e1" d="M722.81 209.00V182.45Q722.81 182.45 722.81 182.45H732.42Q732.42 182.45 732.42 182.45V209.00Z"/>
 <path fill="#e36532" d="M722.81 182.45V152.33Q722.81 148.83 726.31 148.83H728.92Q732.42 148.83 732.42 152.33V182.45Z"/>
 <path fill="#e36532" d="M736.16 209.00V208.21Q736.16 204.71 739.66 204.71H742.28Q745.78 204.71 745.78 208.21V209.00Z"/>
-<path fill="#0876e1" d="M749.52 209.00V209.00Q749.52 208.81 749.70 208.81H758.95Q759.13 208.81 759.13 209.00V209.00Z"/>
+<path fill="#0876e1" d="M749.52 209.00V208.81Q749.52 208.81 749.52 208.81H759.13Q759.13 208.81 759.13 208.81V209.00Z"/>
+<path fill="#e36532" d="M749.52 208.81V208.81Q749.52 208.34 749.99 208.34H758.65Q759.13 208.34 759.13 208.81V208.81Z"/>
 </g>
 </svg>
